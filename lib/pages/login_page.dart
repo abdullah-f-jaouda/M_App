@@ -3,18 +3,11 @@ import 'package:flutter/material.dart';
 
 import '../widgets/app_button.dart';
 import '../widgets/app_logo.dart';
+import '../widgets/auth_form.dart';
 import 'signup_page.dart';
-import 'home_page.dart';
 
 class LoginPage extends StatelessWidget {
-  const LoginPage({
-    super.key,
-    required this.darkMode,
-    required this.onDarkModeChanged,
-  });
-  final bool darkMode;
-  final ValueChanged<bool> onDarkModeChanged;
-
+  const LoginPage({super.key});
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
@@ -37,53 +30,15 @@ class LoginPage extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text('login_subtitle'.tr(), textAlign: TextAlign.center),
                 const SizedBox(height: 34),
-                TextField(
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                    labelText: 'email'.tr(),
-                    prefixIcon: const Icon(Icons.mail_outline_rounded),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  obscureText: true,
-                  decoration: InputDecoration(
-                    labelText: 'password'.tr(),
-                    prefixIcon: const Icon(Icons.lock_outline_rounded),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                AppButton(
-                  label: 'login'.tr(),
-                  onPressed: () => Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => HomePage(
-                        darkMode: darkMode,
-                        onDarkModeChanged: onDarkModeChanged,
-                      ),
-                    ),
-                  ),
-                ),
+                const AuthForm(),
                 const SizedBox(height: 12),
                 AppButton(
                   label: 'create_account'.tr(),
                   outlined: true,
                   onPressed: () => Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => SignUpPage(
-                        darkMode: darkMode,
-                        onDarkModeChanged: onDarkModeChanged,
-                      ),
-                    ),
+                    MaterialPageRoute(builder: (_) => const SignUpPage()),
                   ),
-                ),
-                const SizedBox(height: 22),
-                Text(
-                  'demo_note'.tr(),
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
             ),

@@ -1,92 +1,71 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-class SettingsPage extends StatefulWidget {
-  const SettingsPage({
-    super.key,
-    required this.darkMode,
-    required this.onDarkModeChanged,
-  });
-  final bool darkMode;
-  final ValueChanged<bool> onDarkModeChanged;
+import '../providers/settings_provider.dart';
+import '../providers/user_provider.dart';
 
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key});
   @override
-  State<SettingsPage> createState() => _SettingsPageState();
-}
-
-class _SettingsPageState extends State<SettingsPage> {
-  late bool _darkMode;
-
-  @override
-  void initState() {
-    super.initState();
-    _darkMode = widget.darkMode;
-  }
-
-  void _setDarkMode(bool value) {
-    setState(() => _darkMode = value);
-    widget.onDarkModeChanged(value);
-  }
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('settings'.tr())),
-    body: ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        Text(
-          'preferences'.tr(),
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 12),
-        Card(
-          child: SwitchListTile(
-            secondary: const Icon(Icons.dark_mode_outlined),
-            title: Text('dark_mode'.tr()),
-            subtitle: Text('dark_mode_hint'.tr()),
-            value: _darkMode,
-            onChanged: _setDarkMode,
+  Widget build(BuildContext context) {
+    final settings = context.watch<SettingsProvider>();
+    return Scaffold(
+      appBar: AppBar(title: Text('settings'.tr())),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Text(
+            'preferences'.tr(),
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.w800),
           ),
-        ),
-        const SizedBox(height: 22),
-        Text(
-          'language'.tr(),
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 12),
-        Card(
-          child: RadioGroup<String>(
-            groupValue: context.locale.languageCode,
-            onChanged: (value) {
-              if (value != null) context.setLocale(Locale(value));
-            },
-            child: Column(
-              children: [
-                const RadioListTile<String>(
-                  value: 'en',
-                  title: Text('English'),
-                  secondary: Text('EN'),
-                ),
-                const Divider(height: 1),
-                const RadioListTile<String>(
-                  value: 'ar',
-                  title: Text('العربية'),
-                  secondary: Text('ع'),
-                ),
-              ],
+          const SizedBox(height: 12),
+          Card(
+            child: SwitchListTile(
+              secondary: const Icon(Icons.dark_mode_outlined),
+              title: Text('dark_mode'.tr()),
+              value: settings.darkMode,
+              onChanged: settings.setDarkMode,
             ),
           ),
-        ),
-        const SizedBox(height: 22),
-        Center(
-          child: Text(
-            'app_version'.tr(),
-            style: Theme.of(context).textTheme.bodySmall,
+          const SizedBox(height: 20),
+          Text('language'.tr(), style: Theme.of(context).textTheme.titleLarge),
+          Card(
+            child: RadioGroup<String>(
+              groupValue: settings.locale.languageCode,
+              onChanged: (value) async {
+                if (value == null) {
+                  return;
+                }
+                final locale = Locale(value);
+                settings.setLocale(locale);
+                await context.setLocale(locale);
+              },
+              child: const Column(
+                children: [
+                  RadioListTile<String>(value: 'en', title: Text('English')),
+                  RadioListTile<String>(value: 'ar', title: Text('العربية')),
+                ],
+              ),
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+          const SizedBox(height: 20),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.logout),
+              title: Text('logout'.tr()),
+              onTap: () async {
+                final auth = context.read<UserProvider>();
+                await auth.logout();
+                if (context.mounted && auth.user == null) {
+                  Navigator.of(context).popUntil((route) => route.isFirst);
+                }
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
